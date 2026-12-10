@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админка — Red Dragon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="data.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+    .tab-btn.active { background: #0D9488; color: #fff; }
+    input, select, textarea { outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13,148,136,.15); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- LOGIN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md border border-slate-200">
+      <div class="text-center mb-6">
+        <img src="assets/logo.png" alt="Logo" class="w-20 h-20 rounded-full mx-auto mb-3 object-cover" onerror="this.style.display='none'" />
+        <h1 class="text-2xl font-bold text-slate-900">Red Dragon Admin</h1>
+        <p class="text-sm text-slate-500 mt-1">Панель управления сайтом</p>
+      </div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Пароль</label>
+      <input id="loginPass" type="password" placeholder="Введите пароль" class="w-full px-4 py-3 rounded-xl border border-slate-200 mb-4" onkeydown="if(event.key==='Enter')doLogin()" />
+      <button onclick="doLogin()" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold">Войти</button>
+      <p id="loginError" class="text-red-500 text-sm mt-3 hidden">Неверный пароль</p>
+      <p class="text-xs text-slate-400 mt-4 text-center">По умолчанию: <code class="bg-slate-100 px-1 rounded">reddragon2026</code></p>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="adminScreen" class="hidden">
+    <header class="bg-slate-900 text-white sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="assets/logo.png" alt="" class="w-10 h-10 rounded-full object-cover" onerror="this.style.display='none'" />
+          <div>
+            <div class="font-bold">Red Dragon Admin</div>
+            <div class="text-xs text-slate-400">Редактирование сайта</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="index.html" target="_blank" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm">Открыть сайт</a>
+          <button onclick="logout()" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm font-semibold">Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 py-6">
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200" data-tab="vehicles" onclick="switchTab('vehicles')">Автопарк</button>
+        <button class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200" data-tab="contacts" onclick="switchTab('contacts')">Контакты</button>
+        <button class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200" data-tab="export" onclick="switchTab('export')">Сохранить / Экспорт</button>
+      </div>
+
+      <!-- VEHICLES -->
+      <section id="tab-vehicles" class="tab-panel">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-xl font-bold">Автопарк <span id="vehCount" class="text-slate-400 text-base font-normal"></span></h2>
+          <button onclick="openVehicleModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold">
+            <i class="fa-solid fa-plus mr-1"></i> Добавить
+          </button>
+        </div>
+        <div class="overflow-x-auto bg-white rounded-2xl border border-slate-200 shadow-sm">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-left">
+              <tr>
+                <th class="px-4 py-3">Фото</th>
+                <th class="px-4 py-3">Название</th>
+                <th class="px-4 py-3">Категория</th>
+                <th class="px-4 py-3">Цена ฿</th>
+                <th class="px-4 py-3">Депозит ฿</th>
+                <th class="px-4 py-3">Год</th>
+                <th class="px-4 py-3"></th>
+              </tr>
+            </thead>
+            <tbody id="vehiclesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CONTACTS -->
+      <section id="tab-contacts" class="tab-panel hidden">
+        <h2 class="text-xl font-bold mb-4">Контакты и настройки</h2>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-2xl space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Телефон (отображение)</label>
+            <input id="setPhone" class="w-full px-4 py-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Телефон для WhatsApp (только цифры, с кодом страны)</label>
+            <input id="setPhoneLink" class="w-full px-4 py-2.5 rounded-xl border border-slate-200" placeholder="66996149438" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Telegram ссылка</label>
+            <input id="setTelegram" class="w-full px-4 py-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Telegram handle</label>
+            <input id="setTelegramHandle" class="w-full px-4 py-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Адрес офиса</label>
+            <textarea id="setAddress" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-200"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Часы работы</label>
+            <input id="setWorkHours" class="w-full px-4 py-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Пароль админки</label>
+            <input id="setAdminPass" type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200" />
+          </div>
+          <button onclick="saveContacts()" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm">Сохранить контакты</button>
+        </div>
+      </section>
+
+      <!-- EXPORT -->
+      <section id="tab-export" class="tab-panel hidden">
+        <h2 class="text-xl font-bold mb-2">Сохранение на сайт</h2>
+        <p class="text-sm text-slate-500 mb-6 max-w-2xl">
+          <b>«Сохранить на сайт»</b> сначала пробует сервер Netlify Functions.<br>
+          Если Functions не подключены (деплой drag-and-drop), автоматически скачается <code>data.js</code> — замените им файл на Netlify, и изменения увидят все посетители.<br><br>
+          <b>Чтобы сохранение работало в 1 клик:</b> задеплойте сайт через Git (GitHub → Netlify), чтобы заработала папка <code>netlify/functions</code>.
+        </p>
+        <div class="flex flex-wrap gap-3 mb-6">
+          <button onclick="saveToServer()" id="btnSaveServer" class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">
+            <i class="fa-solid fa-cloud-arrow-up mr-2"></i>Сохранить на сайт
+          </button>
+          <button onclick="saveAll()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">
+            <i class="fa-solid fa-floppy-disk mr-2"></i>Только в браузер
+          </button>
+          <button onclick="exportDataJs()" class="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-semibold text-sm">
+            <i class="fa-solid fa-download mr-2"></i>Скачать data.js
+          </button>
+          <button onclick="resetToDefault()" class="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 font-semibold text-sm">
+            Сбросить
+          </button>
+        </div>
+        <div id="saveStatus" class="text-sm text-emerald-600 hidden">✓ Сохранено</div>
+        <div id="serverStatus" class="text-sm mt-2"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- VEHICLE MODAL -->
+  <div id="vehicleModal" class="hidden fixed inset-0 z-50 bg-black/50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="text-lg font-bold">Техника</h3>
+        <button onclick="closeVehicleModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <input type="hidden" id="vId" />
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-slate-500 uppercase">Название</label>
+          <input id="vName" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-500 uppercase">Категория</label>
+            <select id="vCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+              <option value="scooter">Скутер</option>
+              <option value="motorbike">Мотоцикл</option>
+              <option value="car">Автомобиль</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-500 uppercase">Год</label>
+            <input id="vYear" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500 uppercase">Двигатель / КПП</label>
+          <input id="vEngine" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500 uppercase">Расход</label>
+          <input id="vFuel" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-500 uppercase">Цена ฿ / сутки</label>
+            <input id="vPrice" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-500 uppercase">Депозит ฿</label>
+            <input id="vDeposit" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500 uppercase">Бейдж</label>
+          <input id="vBadge" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="Хит / Новинка" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500 uppercase">URL фото</label>
+          <input id="vImage" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-500 uppercase">Описание</label>
+          <textarea id="vDesc" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-5">
+        <button onclick="saveVehicle()" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold">Сохранить</button>
+        <button onclick="closeVehicleModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 font-semibold">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORY_LABELS = {
+      scooter: "Скутер",
+      motorbike: "Мотоцикл",
+      car: "Автомобиль"
+    };
+
+    const API_URL = "/.netlify/functions/site-data";
+
+    let data = null;
+    let editIndex = null;
+
+    function getDefaultData() {
+      return JSON.parse(JSON.stringify(window.RD_DATA));
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem("rd_site_data");
+        if (saved) data = JSON.parse(saved);
+      } catch (e) {}
+      if (!data) data = getDefaultData();
+      if (!data.settings) data.settings = (window.RD_DATA && window.RD_DATA.settings) || {};
+      if (!data.vehicles) data.vehicles = (window.RD_DATA && window.RD_DATA.vehicles) || [];
+    }
+
+    function persist() {
+      localStorage.setItem("rd_site_data", JSON.stringify(data));
+      window.RD_DATA = data;
+      const el = document.getElementById("saveStatus");
+      if (el) {
+        el.classList.remove("hidden");
+        setTimeout(() => el.classList.add("hidden"), 2000);
+      }
+    }
+
+    async function fetchServerData() {
+      try {
+        const res = await fetch(API_URL, { cache: "no-store" });
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (json && json.ok && json.data && Array.isArray(json.data.vehicles)) {
+          return json.data;
+        }
+      } catch (e) {
+        console.warn("server data unavailable", e);
+      }
+      return null;
+    }
+
+    async function loadDataPreferServer() {
+      const remote = await fetchServerData();
+      if (remote) {
+        data = remote;
+        localStorage.setItem("rd_site_data", JSON.stringify(data));
+        window.RD_DATA = data;
+        return "server";
+      }
+      loadData();
+      return "local";
+    }
+
+    function syncContactsFromForm() {
+      if (!document.getElementById("setPhone")) return;
+      data.settings = data.settings || {};
+      if (document.getElementById("setPhone").value) {
+        data.settings.phone = document.getElementById("setPhone").value.trim();
+        data.settings.phoneLink = document.getElementById("setPhoneLink").value.trim();
+        data.settings.telegram = document.getElementById("setTelegram").value.trim();
+        data.settings.telegramHandle = document.getElementById("setTelegramHandle").value.trim();
+        data.settings.address = document.getElementById("setAddress").value.trim();
+        data.settings.workHours = document.getElementById("setWorkHours").value.trim();
+        data.settings.adminPassword = document.getElementById("setAdminPass").value.trim() || data.settings.adminPassword || "reddragon2026";
+      }
+    }
+
+    async function saveToServer() {
+      syncContactsFromForm();
+      persist();
+      const status = document.getElementById("serverStatus");
+      const btn = document.getElementById("btnSaveServer");
+      if (status) status.innerHTML = '<span class="text-slate-500">Сохранение...</span>';
+      if (btn) btn.disabled = true;
+
+      // 1) Пробуем сервер Netlify Functions
+      let serverOk = false;
+      try {
+        const password = (data.settings && data.settings.adminPassword) || "reddragon2026";
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password, data })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.ok) {
+          serverOk = true;
+          if (status) status.innerHTML = '<span class="text-emerald-600 font-semibold">✓ Сохранено на сервере. Обновите главную страницу (Ctrl+F5).</span>';
+          alert("Сохранено на сервере!\\nОбновите главную страницу сайта (Ctrl+F5).");
+        } else {
+          throw new Error(json.error || ("HTTP " + res.status));
+        }
+      } catch (e) {
+        console.warn("server save failed", e);
+        // 2) Fallback: скачать data.js — его нужно просто заменить на Netlify
+        exportDataJs();
+        if (status) status.innerHTML = '<span class="text-amber-700"><b>Серверная функция недоступна</b> (сайт, скорее всего, залит drag-and-drop без Functions).<br><br>Файл <b>data.js</b> скачан. Залейте его на Netlify <b>поверх старого data.js</b> и подождите 1–2 минуты. После этого изменения увидят все.</span>';
+        alert("Автосохранение на сервер недоступно.\\n\\nСкачан файл data.js — загрузите его на Netlify взамен старого data.js.\\n\\nЧтобы сохранение работало в один клик, подключите деплой через Git (см. инструкцию на вкладке).");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+      return serverOk;
+    }
+
+    function doLogin() {
+      loadData();
+      const pass = document.getElementById("loginPass").value;
+      const expected = (data.settings && data.settings.adminPassword) || "reddragon2026";
+      if (pass === expected) {
+        sessionStorage.setItem("rd_admin_ok", "1");
+        showAdmin();
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem("rd_admin_ok");
+      document.getElementById("adminScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    async function showAdmin() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("adminScreen").classList.remove("hidden");
+      await loadDataPreferServer();
+      renderVehicles();
+      fillContacts();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add("active");
+    }
+
+    function renderVehicles() {
+      const tbody = document.getElementById("vehiclesTable");
+      document.getElementById("vehCount").textContent = "(" + data.vehicles.length + ")";
+      tbody.innerHTML = data.vehicles.map((v, i) => `
+        <tr class="border-t border-slate-100 hover:bg-slate-50">
+          <td class="px-4 py-2">
+            <img src="${v.image || ""}" class="w-14 h-10 object-cover rounded-lg bg-slate-100" onerror="this.src='https://placehold.co/80x50/eee/999?text=—'" />
+          </td>
+          <td class="px-4 py-2 font-semibold">${escapeHtml(v.name)}</td>
+          <td class="px-4 py-2 text-slate-500">${CATEGORY_LABELS[v.category] || v.category}</td>
+          <td class="px-4 py-2 font-bold text-teal-700">${v.priceTHB}</td>
+          <td class="px-4 py-2">${v.depositTHB}</td>
+          <td class="px-4 py-2">${v.year || ""}</td>
+          <td class="px-4 py-2 text-right whitespace-nowrap">
+            <button onclick="openVehicleModal(${i})" class="px-2 py-1 text-teal-600 hover:bg-teal-50 rounded-lg text-xs font-bold">Изменить</button>
+            <button onclick="deleteVehicle(${i})" class="px-2 py-1 text-red-600 hover:bg-red-50 rounded-lg text-xs font-bold">Удалить</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+
+    function openVehicleModal(index = null) {
+      editIndex = index;
+      document.getElementById("modalTitle").textContent = index === null ? "Новая техника" : "Редактировать";
+      const v = index === null ? {
+        id: "", name: "", category: "scooter", year: 2024, engine: "", fuel: "",
+        priceTHB: 300, depositTHB: 2000, badge: "", image: "", desc: ""
+      } : data.vehicles[index];
+
+      document.getElementById("vId").value = v.id || "";
+      document.getElementById("vName").value = v.name || "";
+      document.getElementById("vCategory").value = v.category || "scooter";
+      document.getElementById("vYear").value = v.year || 2024;
+      document.getElementById("vEngine").value = v.engine || "";
+      document.getElementById("vFuel").value = v.fuel || "";
+      document.getElementById("vPrice").value = v.priceTHB || 0;
+      document.getElementById("vDeposit").value = v.depositTHB || 0;
+      document.getElementById("vBadge").value = v.badge || "";
+      document.getElementById("vImage").value = v.image || "";
+      document.getElementById("vDesc").value = v.desc || "";
+      const modal = document.getElementById("vehicleModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+
+    function closeVehicleModal() {
+      const modal = document.getElementById("vehicleModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      editIndex = null;
+    }
+
+    function slugify(name) {
+      return String(name).toLowerCase().replace(/[^a-z0-9а-яё]+/gi, "-").replace(/^-|-$/g, "") || ("veh-" + Date.now());
+    }
+
+    function saveVehicle() {
+      const cat = document.getElementById("vCategory").value;
+      const item = {
+        id: document.getElementById("vId").value || slugify(document.getElementById("vName").value),
+        name: document.getElementById("vName").value.trim(),
+        category: cat,
+        categoryLabel: CATEGORY_LABELS[cat] || cat,
+        year: parseInt(document.getElementById("vYear").value, 10) || 2024,
+        engine: document.getElementById("vEngine").value.trim(),
+        fuel: document.getElementById("vFuel").value.trim(),
+        priceTHB: parseInt(document.getElementById("vPrice").value, 10) || 0,
+        depositTHB: parseInt(document.getElementById("vDeposit").value, 10) || 0,
+        badge: document.getElementById("vBadge").value.trim(),
+        badgeColor: cat === "car" ? "bg-teal-500" : (cat === "motorbike" ? "bg-rose-500" : "bg-sky-500"),
+        image: document.getElementById("vImage").value.trim(),
+        desc: document.getElementById("vDesc").value.trim()
+      };
+      if (!item.name) { alert("Укажите название"); return; }
+      if (editIndex === null) data.vehicles.push(item);
+      else data.vehicles[editIndex] = item;
+      persist();
+      renderVehicles();
+      closeVehicleModal();
+    }
+
+    function deleteVehicle(i) {
+      if (!confirm("Удалить «" + data.vehicles[i].name + "»?")) return;
+      data.vehicles.splice(i, 1);
+      persist();
+      renderVehicles();
+    }
+
+    function fillContacts() {
+      const s = data.settings || {};
+      document.getElementById("setPhone").value = s.phone || "";
+      document.getElementById("setPhoneLink").value = s.phoneLink || "";
+      document.getElementById("setTelegram").value = s.telegram || "";
+      document.getElementById("setTelegramHandle").value = s.telegramHandle || "";
+      document.getElementById("setAddress").value = s.address || "";
+      document.getElementById("setWorkHours").value = s.workHours || "";
+      document.getElementById("setAdminPass").value = s.adminPassword || "";
+    }
+
+    function saveContacts() {
+      syncContactsFromForm();
+      persist();
+      alert("Контакты сохранены в браузере. Нажмите «Сохранить на сайт», чтобы опубликовать.");
+    }
+
+    function saveAll() {
+      syncContactsFromForm();
+      persist();
+      alert("Сохранено только в этом браузере.\nЧтобы опубликовать для всех — нажмите «Сохранить на сайт».");
+    }
+
+    function exportDataJs() {
+      const payload = "window.RD_DATA = " + JSON.stringify(data, null, 2) + ";\n\n" +
+        `(function(){try{const s=localStorage.getItem("rd_site_data");if(s){const p=JSON.parse(s);if(p&&p.vehicles&&p.settings){window.RD_DATA=p;}}}catch(e){}})();\n`;
+      const blob = new Blob([payload], { type: "application/javascript" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data.js";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function resetToDefault() {
+      if (!confirm("Сбросить все правки и вернуть исходные данные?")) return;
+      localStorage.removeItem("rd_site_data");
+      // reload data.js defaults
+      location.reload();
+    }
+
+    // init
+    loadData();
+    if (sessionStorage.getItem("rd_admin_ok") === "1") showAdmin();
+  </script>
+</body>
+</html>

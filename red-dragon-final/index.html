@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Dragon: Rent Moto & Cars — Прокат байков и автомобилей в Паттайе</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        siam: {
+                            teal: '#e11d2e',      // Красный основной
+                            emerald: '#b9101f',   // Тёмно-красный
+                            dark: '#0F172A',      // Глубокий ночной
+                            sand: '#FAFAF9',      // Теплый песочный фон
+                            sunset: '#F59E0B',    // Солнечно-золотой
+                            coral: '#F97316',     // Теплый оранжевый акцент
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Плавные кастомные скроллбары и анимации */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e11d2e;
+        }
+        .glass-header {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.72) 0%, rgba(20, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.75) 100%);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(225, 29, 46, 0.12), 0 8px 10px -6px rgba(225, 29, 46, 0.08);
+        }
+        /* Анимация аккордеона */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease-out, padding 0.3s ease;
+        }
+        .faq-item.active .faq-content {
+            max-height: 300px;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="bg-siam-sand text-slate-800 antialiased selection:bg-red-600 selection:text-white">
+
+    <!-- ==================== 1. HEADER ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass-header border-b border-white/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-24">
+                <!-- Логотип -->
+                <a href="#" class="flex items-center group shrink-0">
+                    <img src="assets/logo.png" alt="Red Dragon Drive & Ride" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover shadow-lg shadow-black/40 group-hover:scale-105 transition-transform" />
+                </a>
+
+                <!-- Навигация (Десктоп) -->
+                <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-300">
+                    <a href="#fleet" class="hover:text-red-400 transition-colors">Автопарк</a>
+                    <a href="#calculator" class="hover:text-red-400 transition-colors">Калькулятор</a>
+                    <a href="#conditions" class="hover:text-red-400 transition-colors">Условия</a>
+                    <a href="#faq" class="hover:text-red-400 transition-colors">Вопросы</a>
+                    <a href="#contacts" class="hover:text-red-400 transition-colors">Контакты</a>
+                </nav>
+
+                <!-- Переключатель валют и Кнопки связи -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Переключатель валют -->
+                    <div class="bg-white/10 p-1 rounded-xl flex items-center border border-white/15" id="currencySwitcher">
+                        <button onclick="setCurrency('THB')" data-curr="THB" class="curr-btn active px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">
+                            THB ฿
+                        </button>
+                        <button onclick="setCurrency('USD')" data-curr="USD" class="curr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">
+                            USD $
+                        </button>
+                        <button onclick="setCurrency('RUB')" data-curr="RUB" class="curr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">
+                            RUB ₽
+                        </button>
+                    </div>
+
+                    <!-- Мессенджеры -->
+                    <a href="https://t.me/pattaya_rent_catalog" target="_blank" title="Написать в Telegram" class="hidden sm:flex w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 hover:bg-sky-500 hover:text-white items-center justify-center transition-all">
+                        <i class="fa-brands fa-telegram text-lg"></i>
+                    </a>
+                    <a href="https://wa.me/66996149438" target="_blank" title="Написать в WhatsApp" class="hidden sm:flex w-10 h-10 rounded-xl bg-red-500/10 text-red-600 hover:bg-red-500 hover:text-white items-center justify-center transition-all">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                    </a>
+
+                    <!-- Кнопка быстрого заказа -->
+                    <button onclick="openBookingModal()" class="hidden md:inline-flex items-center gap-2 bg-gradient-to-r from-siam-coral to-siam-sunset hover:from-orange-600 hover:to-amber-600 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-md shadow-orange-500/25 transition-all active:scale-95">
+                        <span>Забронировать</span>
+                    </button>
+
+                    <!-- Мобильное меню (гамбургер) -->
+                    <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-white hover:bg-white/10">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Выпадающее мобильное меню -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-6 space-y-3 shadow-xl">
+            <a href="#fleet" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-xl font-medium text-slate-700 hover:bg-red-50 hover:text-red-600">Автопарк и байки</a>
+            <a href="#calculator" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-xl font-medium text-slate-700 hover:bg-red-50 hover:text-red-600">Калькулятор аренды</a>
+            <a href="#conditions" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-xl font-medium text-slate-700 hover:bg-red-50 hover:text-red-600">Условия и страховка</a>
+            <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-xl font-medium text-slate-700 hover:bg-red-50 hover:text-red-600">Частые вопросы (FAQ)</a>
+            <a href="#contacts" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-xl font-medium text-slate-700 hover:bg-red-50 hover:text-red-600">Контакты</a>
+            <div class="pt-2 flex gap-3">
+                <a href="https://t.me/pattaya_rent_catalog" target="_blank" class="flex-1 py-2.5 rounded-xl bg-sky-500 text-white font-semibold text-center text-sm">
+                    <i class="fa-brands fa-telegram mr-1"></i> Telegram
+                </a>
+                <a href="https://wa.me/66996149438" target="_blank" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-semibold text-center text-sm">
+                    <i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
+        <!-- Фоновое изображение с параллакс-настроением Паттайи -->
+        <div class="absolute inset-0 z-0">
+            <div class="w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-red-950"></div>
+            <div class="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none">
+                <img src="assets/logo.png" alt="" class="w-[min(70vw,520px)] h-[min(70vw,520px)] object-contain" />
+            </div>
+            <div class="absolute inset-0 hero-gradient"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Левая колонка: Оффер -->
+                <div class="lg:col-span-7 text-white space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs sm:text-sm font-medium text-amber-200">
+                        <span class="w-2 h-2 rounded-full bg-siam-sunset animate-ping"></span>
+                        <span>Чистый транспорт · Без скрытых доплат · Поддержка 24/7</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.12] tracking-tight">
+                        Свобода движения по <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400">Паттайе</span> без скрытых доплат
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-100/90 max-w-2xl leading-relaxed font-normal">
+                        Новые скутеры, мощные мотоциклы и комфортные авто с кондиционером. Аренда без залога паспорта, 1 чистый шлем в комплекте и оплата в THB, USD или рублями на карту РФ.
+                    </p>
+
+                    <!-- Кнопки действий -->
+                    <div class="pt-2 flex flex-col sm:flex-row gap-4">
+                        <a href="#fleet" class="inline-flex justify-center items-center gap-2.5 bg-gradient-to-r from-siam-coral to-siam-sunset hover:from-orange-600 hover:to-amber-600 text-white font-bold px-8 py-4 rounded-2xl shadow-xl shadow-orange-600/30 transition-all transform hover:-translate-y-0.5 text-base">
+                            <span>Выбрать транспорт</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <a href="#calculator" class="inline-flex justify-center items-center gap-2.5 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-semibold px-7 py-4 rounded-2xl transition-all text-base">
+                            <i class="fa-solid fa-calculator text-amber-300"></i>
+                            <span>Рассчитать со скидкой до 30%</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Карточка быстрого подбора / Статистика -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/40 text-slate-800">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-red-600">Быстрый старт</span>
+                                <h3 class="font-display font-bold text-xl text-slate-900">Подобрать за 1 минуту</h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Тип транспорта</label>
+                                <select id="heroTypeSelect" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-red-500">
+                                    <option value="scooter">🛵 Скутеры</option>
+                                    <option value="motorbike">🏍️ Мотоциклы</option>
+                                    <option value="car">🚗 Автомобили</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Район</label>
+                                    <select id="heroDistrictSelect" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-red-500">
+                                        <option value="Джомтьен">Джомтьен</option>
+                                        <option value="Thappraya 12">Thappraya 12 (офис)</option>
+                                        <option value="Центральная Паттайя">Центр</option>
+                                        <option value="Наклуа / Вонгамат">Наклуа</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Срок аренды</label>
+                                    <select id="heroDaysSelect" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-red-500">
+                                        <option value="3">1–3 дня (база)</option>
+                                        <option value="5">4–7 дней (-10%)</option>
+                                        <option value="10" selected>8–14 дней (-20%)</option>
+                                        <option value="20">От 15 дней (-30%)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button onclick="quickFilterFromHero()" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-lg shadow-red-600/20 transition-all">
+                                Показать доступные модели
+                            </button>
+                        </div>
+
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. ИНТЕРАКТИВНЫЙ КАТАЛОГ (АВТОПАРК) ==================== -->
+    <section id="fleet" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Заголовок и фильтры -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-3">
+                        Наш автопарк в Паттайе
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900">
+                        Выберите свой идеальный транспорт
+                    </h2>
+                    <p class="text-slate-500 mt-2 max-w-xl">
+                        Все байки и автомобили проходят регулярное ТО, застрахованы и подаются с чистым баком.
+                    </p>
+                </div>
+
+                <!-- Кнопки фильтрации -->
+                <div class="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-2xl self-start md:self-auto" id="fleetFilters">
+                    <button onclick="filterFleet('all')" data-cat="all" class="filter-btn active px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-900 shadow-sm transition-all">
+                        Все (10)
+                    </button>
+                    <button onclick="filterFleet('scooter')" data-cat="scooter" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                        🛵 Скутеры
+                    </button>
+                    <button onclick="filterFleet('motorbike')" data-cat="motorbike" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                        🏍️ Мотоциклы
+                    </button>
+                    <button onclick="filterFleet('car')" data-cat="car" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                        🚗 Автомобили
+                    </button>
+                </div>
+            </div>
+
+            <!-- Сетка карточек техники (рендерится через JS) -->
+            <div id="fleetGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                <!-- Карточки вставляются динамически -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. ИНТЕРАКТИВНЫЙ КАЛЬКУЛЯТОР СТОИМОСТИ ==================== -->
+    <section id="calculator" class="py-20 bg-siam-sand relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-siam-coral text-xs font-bold uppercase tracking-wider mb-3">
+                    Прозрачный расчет
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900">
+                    Калькулятор стоимости аренды
+                </h2>
+                <p class="text-slate-500 mt-2">
+                    Чем дольше срок аренды — тем выше ваша автоматическая скидка. Никаких скрытых комиссий при получении!
+                </p>
+            </div>
+
+            <!-- Шкала прогрессивных скидок -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto mb-10">
+                <div id="tier-1" class="discount-tier p-3.5 rounded-2xl bg-white border-2 border-slate-200 text-center transition-all">
+                    <div class="text-xs font-semibold text-slate-400">1 – 3 дня</div>
+                    <div class="font-display font-bold text-base text-slate-800 mt-0.5">Базовый тариф</div>
+                </div>
+                <div id="tier-2" class="discount-tier p-3.5 rounded-2xl bg-white border-2 border-slate-200 text-center transition-all">
+                    <div class="text-xs font-semibold text-slate-400">4 – 7 дней</div>
+                    <div class="font-display font-bold text-base text-red-600 mt-0.5">Скидка -10%</div>
+                </div>
+                <div id="tier-3" class="discount-tier p-3.5 rounded-2xl bg-white border-2 border-slate-200 text-center transition-all">
+                    <div class="text-xs font-semibold text-slate-400">8 – 14 дней</div>
+                    <div class="font-display font-bold text-base text-red-600 mt-0.5">Скидка -20%</div>
+                </div>
+                <div id="tier-4" class="discount-tier p-3.5 rounded-2xl bg-white border-2 border-slate-200 text-center transition-all">
+                    <div class="text-xs font-semibold text-slate-400">От 15 дней</div>
+                    <div class="font-display font-bold text-base text-siam-coral mt-0.5">Скидка -30%</div>
+                </div>
+            </div>
+
+            <!-- Основной блок калькулятора -->
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/70 p-6 sm:p-10 max-w-5xl mx-auto">
+                <div class="grid lg:grid-cols-12 gap-8 items-start">
+                    <!-- Левая часть: Настройки -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Выбор модели -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">1. Выберите модель транспорта</label>
+                            <select id="calcVehicleSelect" onchange="calculateRental()" class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-semibold text-slate-800 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20">
+                                <!-- Опции заполняются через JS -->
+                            </select>
+                        </div>
+
+                        <!-- Выбор дат -->
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">2. Дата получения</label>
+                                <input type="date" id="calcStartDate" onchange="syncDaysFromDates()" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 font-medium text-slate-800 focus:outline-none focus:border-red-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">3. Дата возврата</label>
+                                <input type="date" id="calcEndDate" onchange="syncDaysFromDates()" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 font-medium text-slate-800 focus:outline-none focus:border-red-500">
+                            </div>
+                        </div>
+
+                        <!-- Ползунок количества дней -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold uppercase text-slate-500">Или укажите ползунком:</span>
+                                <span class="font-display font-extrabold text-lg text-red-600"><span id="calcDaysDisplay">7</span> дней</span>
+                            </div>
+                            <input type="range" id="calcDaysSlider" min="1" max="30" value="7" oninput="syncDatesFromSlider()" class="w-full accent-red-600 cursor-pointer">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                <span>1 день</span>
+                                <span>7 дней (-10%)</span>
+                                <span>14 дней (-20%)</span>
+                                <span>30 дней (-30%)</span>
+                            </div>
+                        </div>
+
+                        <!-- Дополнительные опции -->
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-3">4. Дополнительные опции</label>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-red-500 cursor-pointer transition-all bg-slate-50/50">
+                                    <input type="checkbox" id="optHelmet" checked onchange="calculateRental()" class="mt-1 w-4 h-4 accent-red-600 rounded">
+                                    <div class="text-sm">
+                                        <span class="font-semibold text-slate-800 block">Доп. шлем + держатель</span>
+                                        <span class="text-xs font-bold text-red-600">Включено</span>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-red-500 cursor-pointer transition-all">
+                                    <input type="checkbox" id="optInsurance" onchange="calculateRental()" class="mt-1 w-4 h-4 accent-red-600 rounded">
+                                    <div class="text-sm">
+                                        <span class="font-semibold text-slate-800 block">Страховка Super CDW</span>
+                                        <span class="text-xs text-slate-500" id="optInsPriceLabel">+150 ฿ / сутки</span>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-red-500 cursor-pointer transition-all">
+                                    <input type="checkbox" id="optChildSeat" onchange="calculateRental()" class="mt-1 w-4 h-4 accent-red-600 rounded">
+                                    <div class="text-sm">
+                                        <span class="font-semibold text-slate-800 block">Детское кресло (для авто)</span>
+                                        <span class="text-xs text-slate-500" id="optSeatPriceLabel">+100 ฿ / сутки</span>
+                                    </div>
+                                </label>
+
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Правая часть: Чек / Итог -->
+                    <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-red-600/20 blur-2xl"></div>
+                        
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                                <span class="text-xs font-bold uppercase tracking-wider text-red-300">Детализация расчета</span>
+                                <span id="calcDiscountBadge" class="px-2.5 py-1 rounded-lg bg-siam-coral text-white text-xs font-bold">
+                                    Скидка 10%
+                                </span>
+                            </div>
+
+                            <div class="py-5 space-y-3 text-sm">
+                                <div class="flex justify-between text-slate-300">
+                                    <span>Транспорт:</span>
+                                    <span id="summaryModelName" class="font-semibold text-white text-right">Honda PCX 160</span>
+                                </div>
+                                <div class="flex justify-between text-slate-300">
+                                    <span>Срок аренды:</span>
+                                    <span id="summaryDaysText" class="font-semibold text-white">7 суток</span>
+                                </div>
+                                <div class="flex justify-between text-slate-300">
+                                    <span>Цена за сутки (со скидкой):</span>
+                                    <span id="summaryDailyRate" class="font-semibold text-red-300">315 ฿</span>
+                                </div>
+                                <div class="flex justify-between text-slate-300">
+                                    <span>Дополнительные опции:</span>
+                                    <span id="summaryOptionsCost" class="font-semibold text-white">0 ฿</span>
+                                </div>
+                                <div class="flex justify-between text-slate-300">
+                                    <span>Поддержка:</span>
+                                    <span class="font-semibold text-red-400">24/7</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t border-white/15">
+                                <div class="flex justify-between items-baseline">
+                                    <span class="text-slate-300 text-sm">Итого за аренду:</span>
+                                    <span id="summaryTotalCost" class="font-display font-extrabold text-3xl text-amber-400">2 205 ฿</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-2 text-xs text-slate-400 bg-white/5 p-3 rounded-xl">
+                                    <span>Возвратный депозит (при получении):</span>
+                                    <span id="summaryDepositCost" class="font-bold text-white text-sm">3 000 ฿</span>
+                                </div>
+                            </div>
+
+                            <button onclick="bookFromCalculator()" class="mt-6 w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 text-white font-bold text-base shadow-lg shadow-red-500/30 transition-all flex items-center justify-center gap-2">
+                                <span>Оформить бронь по этой цене</span>
+                                <i class="fa-solid fa-check-circle"></i>
+                            </button>
+                            <p class="text-[11px] text-center text-slate-400 mt-3">
+                                Предоплата 0 ฿ — оплата при получении и осмотре техники
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. УСЛОВИЯ И ПРЕИМУЩЕСТВА ==================== -->
+    <section id="conditions" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-3">
+                    Сервис европейского уровня
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900">
+                    Прозрачные условия аренды
+                </h2>
+                <p class="text-slate-500 mt-2">
+                    Мы сделали процесс проката в Таиланде максимально простым, безопасным и понятным для туристов.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Карточка 1 -->
+                <div class="p-6 rounded-3xl bg-siam-sand border border-slate-200/70 hover:border-red-500/40 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-passport"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Без паспорта в залог</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Ваш загранпаспорт остается при вас! Для договора нужно лишь фото паспорта и права (МВУ категории А или В).
+                    </p>
+                </div>
+
+                <!-- Карточка 2 -->
+                <div class="p-6 rounded-3xl bg-siam-sand border border-slate-200/70 hover:border-red-500/40 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-orange-100 text-siam-coral flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-helmet-safety"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Полная экипировка</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        К каждому скутеру и мотоциклу бесплатно выдаем 1 продезинфицированный шлем с визором и держатель для телефона.
+                    </p>
+                </div>
+
+                <!-- Карточка 3 -->
+                <div class="p-6 rounded-3xl bg-siam-sand border border-slate-200/70 hover:border-red-500/40 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Быстрая выдача</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Получите транспорт в нашем офисе на Thappraya 12. Всё готово к поездке — чистый бак, шлем и документы.
+                    </p>
+                </div>
+
+                <!-- Карточка 4 -->
+                <div class="p-6 rounded-3xl bg-siam-sand border border-slate-200/70 hover:border-red-500/40 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Поддержка 24/7 на русском</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Поможем в любой ситуации на дороге: прокол колеса, общение с полицией или страховой случай — мы всегда на связи.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Памятка по депозитам и оплате -->
+            <div class="mt-10 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-red-950 to-slate-900 text-white flex flex-col lg:flex-row items-center justify-between gap-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-amber-400 text-xl shrink-0 mt-1">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-display font-bold text-lg">Удобная оплата и депозит в любой валюте</h4>
+                        <p class="text-sm text-slate-300 mt-1">
+                            Оплатить аренду и внести возвратный депозит можно наличными <strong>THB ฿</strong>, <strong>USD $</strong>, <strong>EUR €</strong> или переводом в <strong>RUB ₽</strong> по СБП / на карту российского банка.
+                        </p>
+                    </div>
+                </div>
+                <button onclick="openBookingModal()" class="shrink-0 px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition-all">
+                    Уточнить наличие
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. FAQ (АККОРДЕОН) ==================== -->
+    <section id="faq" class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-3">
+                    Полезно знать туристам
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900">
+                    Часто задаваемые вопросы
+                </h2>
+            </div>
+
+            <div class="space-y-4" id="faqContainer">
+                <!-- Вопрос 1 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-siam-sand/60 overflow-hidden">
+                    <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-display font-bold text-slate-900 hover:text-red-600 transition-colors">
+                        <span>Какие документы нужны для аренды байка или авто в Паттайе?</span>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                            Для заключения договора необходим ваш загранпаспорт (мы делаем фото первой страницы, сам паспорт остается у вас) и водительское удостоверение. Для управления скутером/мотоциклом в Таиланде официально требуется МВУ (международное водительское удостоверение) с открытой категорией «А», для автомобиля — категория «В».
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Вопрос 2 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-siam-sand/60 overflow-hidden">
+                    <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-display font-bold text-slate-900 hover:text-red-600 transition-colors">
+                        <span>Можно ли оплатить аренду и депозит рублями на российскую карту?</span>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                            Да! Мы принимаем оплату наличными батами (THB), долларами (USD), евро (EUR), а также переводом в рублях по СБП (Сбербанк, Т-Банк, Альфа-Банк) по актуальному курсу на день бронирования. Возврат депозита производится тем же способом в момент сдачи техники.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Вопрос 3 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-siam-sand/60 overflow-hidden">
+                    <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-display font-bold text-slate-900 hover:text-red-600 transition-colors">
+                        <span>Что делать, если остановит тайская полиция и выпишет штраф?</span>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                            Все наши транспортные средства имеют действующий дорожный налог (Por Ror Bor), который находится в бардачке или под сиденьем. Если вас остановили за езду без шлема или отсутствие категории «А» в МВУ, полицейский выписывает квитанцию (обычно 500–1000 бат), которая оплачивается в участке и действует 3 дня. Штрафы за нарушение ПДД оплачиваются арендатором самостоятельно.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Вопрос 4 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-siam-sand/60 overflow-hidden">
+                    <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-display font-bold text-slate-900 hover:text-red-600 transition-colors">
+                        <span>Как работает страховка и что покрывает опция Super CDW?</span>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                            В базовую стоимость включена обязательная государственная страховка (покрывает медицинские расходы при ДТП). Для автомобилей также включена страховка 1-го класса с франшизой. Подключение опции <strong>Super CDW</strong> обнуляет вашу ответственность за случайные царапины, сколы и мелкие повреждения кузова/пластика при условии трезвого вождения и фиксации случая.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Вопрос 5 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-siam-sand/60 overflow-hidden">
+                    <button onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-display font-bold text-slate-900 hover:text-red-600 transition-colors">
+                        <span>Могу ли я продлить аренду или сдать транспорт раньше срока?</span>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content px-6">
+                        <p class="pb-5 text-sm text-slate-600 leading-relaxed">
+                            Конечно! Чтобы продлить аренду, просто напишите нашему менеджеру в Telegram или WhatsApp минимум за 24 часа до окончания текущего срока — мы пересчитаем тариф с учетом увеличенной скидки за длительность.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. КОНТАКТЫ ==================== -->
+    <section id="contacts" class="py-20 bg-siam-sand border-t border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-10 items-center">
+                <!-- Контактная информация -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold uppercase tracking-wider mb-3">
+                            Свяжитесь с нами
+                        </span>
+                        <h2 class="font-display font-extrabold text-3xl text-slate-900">
+                            Офис в Паттайе
+                        </h2>
+                        <p class="text-slate-500 mt-2 text-sm leading-relaxed">
+                            Вы можете забрать технику самостоятельно из нашего офиса на Thappraya 12.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-slate-200/80">
+                            <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-slate-900">Главный офис</div>
+                                <div class="text-xs text-slate-500 mt-0.5" data-rd-address>354/36 Thappraya 12, Pattaya City, Bang Lamung District, Chon Buri 20150</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-slate-200/80">
+                            <div class="w-10 h-10 rounded-xl bg-orange-50 text-siam-coral flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-slate-900">Режим работы</div>
+                                <div class="text-xs text-slate-500 mt-0.5" data-rd-hours>Ежедневно с 08:00 до 22:00 (Техподдержка 24/7)</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-slate-200/80">
+                            <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-slate-900">Телефон в Таиланде</div>
+                                <div class="text-xs text-slate-500 mt-0.5"><span data-rd-phone>+66 99 614 9438</span> (звонки, WhatsApp, Telegram)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки мессенджеров -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                        <a href="https://t.me/pattaya_rent_catalog" target="_blank" class="flex-1 py-3.5 px-5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-sky-500/20 transition-all">
+                            <i class="fa-brands fa-telegram text-lg"></i>
+                            <span>Написать в Telegram</span>
+                        </a>
+                        <a href="https://wa.me/66996149438" target="_blank" class="flex-1 py-3.5 px-5 rounded-2xl bg-red-500 hover:bg-red-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-red-500/20 transition-all">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>Написать в WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Google Maps: офис -->
+                <div class="lg:col-span-7">
+                    <div class="bg-white p-4 sm:p-6 rounded-3xl shadow-lg border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Google Maps</span>
+                            <a href="https://www.google.com/maps/search/?api=1&query=354%2F36+Thappraya+12%2C+Pattaya+City%2C+Bang+Lamung+District%2C+Chon+Buri+20150" target="_blank" class="text-xs font-semibold text-red-600 bg-red-50 px-2.5 py-1 rounded-lg hover:bg-red-100 transition-colors">Открыть в Google Maps</a>
+                        </div>
+
+                        <div class="relative rounded-2xl overflow-hidden border border-slate-200" style="height: 380px;">
+                            <iframe
+                                title="Red Dragon Office — 354/36 Thappraya 12, Pattaya"
+                                src="https://www.google.com/maps?q=354/36+Thappraya+12,+Pattaya+City,+Bang+Lamung+District,+Chon+Buri+20150&hl=ru&z=16&output=embed"
+                                width="100%"
+                                height="100%"
+                                style="border:0;"
+                                allowfullscreen=""
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade">
+                            </iframe>
+                        </div>
+
+                        <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                            <div class="text-xs text-slate-400 font-medium mb-1">Адрес офиса</div>
+                            <div class="font-bold text-slate-900 text-sm" data-rd-address>354/36 Thappraya 12, Pattaya City, Bang Lamung District, Chon Buri 20150</div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-3">
+                    <img src="assets/logo.png" alt="Red Dragon" class="w-14 h-14 rounded-full object-cover" />
+                    <div>
+                        <span class="font-display font-bold text-lg text-white">Red Dragon: Drive & Ride</span>
+                        <p class="text-xs text-slate-500">Официальный прокат скутеров, мотоциклов и авто в Паттайе, Таиланд</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-6 text-xs font-medium">
+                    <a href="#fleet" class="hover:text-white transition-colors">Автопарк</a>
+                    <a href="#calculator" class="hover:text-white transition-colors">Калькулятор</a>
+                    <a href="#conditions" class="hover:text-white transition-colors">Условия</a>
+                    <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+                    <a href="#contacts" class="hover:text-white transition-colors">Контакты</a>
+                </div>
+
+                <div class="text-xs text-slate-500">
+                    © 2026 Red Dragon: Rent Moto & Cars. Pattaya, Thailand.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== 8. МОДАЛЬНОЕ ОКНО БРОНИРОВАНИЯ ==================== -->
+    <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative my-8 animate-[fadeIn_0.2s_ease-out]">
+            <!-- Кнопка закрытия -->
+            <button onclick="closeBookingModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Состояние 1: Форма бронирования -->
+            <div id="bookingFormState">
+                <span class="inline-block px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider mb-2">
+                    Red Dragon: Rent Moto & Cars • Без предоплаты
+                </span>
+                <h3 class="font-display font-extrabold text-2xl text-slate-900">Оформить заявку</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-6">Менеджер Red Dragon свяжется с вами в течение 5 минут для подтверждения подачи.</p>
+
+                <form onsubmit="submitBookingForm(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Выбранный транспорт *</label>
+                        <select id="modalVehicleSelect" required class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:border-red-500">
+                            <!-- Заполняется через JS -->
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Дата начала *</label>
+                            <input type="date" id="modalStartDate" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Дата возврата *</label>
+                            <input type="date" id="modalEndDate" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-red-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Адрес / район в Паттайе *</label>
+                        <input type="text" id="modalLocation" required placeholder="Например: Grand Jomtien Palace или Atlantis Condo" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-red-500">
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ваше имя *</label>
+                            <input type="text" id="modalUserName" required placeholder="Иван" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Telegram / WhatsApp *</label>
+                            <input type="text" id="modalContact" required placeholder="@username или +7 999..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 mt-2 rounded-2xl bg-gradient-to-r from-siam-coral to-siam-sunset hover:from-orange-600 hover:to-amber-600 text-white font-bold text-base shadow-lg shadow-orange-500/25 transition-all">
+                        Подтвердить бронирование
+                    </button>
+                </form>
+            </div>
+
+            <!-- Состояние 2: Успешная отправка -->
+            <div id="bookingSuccessState" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-3xl mx-auto">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-2xl text-slate-900">Заявка принята!</h3>
+                <p class="text-sm text-slate-600 leading-relaxed" id="bookingSuccessDetails">
+                    Спасибо! Мы уже закрепили выбранный транспорт за вами и скоро напишем в мессенджер.
+                </p>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                    Номер брони: <strong class="text-slate-900" id="bookingOrderId">#RD-8492</strong> • Red Dragon: Rent Moto & Cars
+                </div>
+                <button onclick="closeBookingModal()" class="w-full py-3.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-colors">
+                    Вернуться на сайт
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ЛОГИКА ==================== -->
+    <script src="data.js"></script>
+    <script>
+        // 1. Данные из data.js + localStorage (админка)
+        let vehicles = (window.RD_DATA && window.RD_DATA.vehicles) ? window.RD_DATA.vehicles.slice() : [];
+        const currencies = (window.RD_DATA && window.RD_DATA.currencies) ? window.RD_DATA.currencies : {
+            THB: { symbol: '฿', rate: 1, label: 'THB' },
+            USD: { symbol: '$', rate: 0.029, label: 'USD' },
+            RUB: { symbol: '₽', rate: 2.85, label: 'RUB' }
+        };
+
+        // Применить контакты из админки
+        (function applySettings() {
+            const s = window.RD_DATA && window.RD_DATA.settings;
+            if (!s) return;
+            document.querySelectorAll('a[href*="wa.me"]').forEach(a => {
+                if (s.phoneLink) a.href = 'https://wa.me/' + s.phoneLink.replace(/\D/g, '');
+            });
+            document.querySelectorAll('a[href*="t.me"]').forEach(a => {
+                if (s.telegram) a.href = s.telegram;
+            });
+            document.querySelectorAll('[data-rd-phone]').forEach(el => { el.textContent = s.phone || el.textContent; });
+            document.querySelectorAll('[data-rd-address]').forEach(el => { el.textContent = s.address || el.textContent; });
+            document.querySelectorAll('[data-rd-hours]').forEach(el => { el.textContent = s.workHours || el.textContent; });
+        })();
+
+        // Актуализировать список после localStorage
+        if (window.RD_DATA && Array.isArray(window.RD_DATA.vehicles)) {
+            vehicles = window.RD_DATA.vehicles.slice();
+        }
+
+        let currentCurrency = 'THB';
+        let currentCategory = 'all';
+
+        // Форматирование цены в выбранной валюте
+        function formatPrice(amountTHB) {
+            const curr = currencies[currentCurrency];
+            const converted = Math.round(amountTHB * curr.rate);
+            const formattedNum = converted.toLocaleString('ru-RU');
+            return currentCurrency === 'USD' ? `$${formattedNum}` : `${formattedNum} ${curr.symbol}`;
+        }
+
+        // Переключение валюты
+        function setCurrency(currCode) {
+            currentCurrency = currCode;
+            
+            // Обновляем активную кнопку в шапке
+            document.querySelectorAll('.curr-btn').forEach(btn => {
+                if (btn.dataset.curr === currCode) {
+                    btn.classList.add('bg-white', 'text-red-600', 'shadow-sm');
+                    btn.classList.remove('text-slate-500');
+                } else {
+                    btn.classList.remove('bg-white', 'text-red-600', 'shadow-sm');
+                    btn.classList.add('text-slate-500');
+                }
+            });
+
+            // Обновляем подписи доп. опций в калькуляторе
+            document.getElementById('optInsPriceLabel').textContent = `+${formatPrice(150)} / сутки`;
+            document.getElementById('optSeatPriceLabel').textContent = `+${formatPrice(100)} / сутки`;
+
+            // Перерисовываем каталог, селекты и калькулятор
+            renderFleet();
+            populateVehicleSelects(true);
+            calculateRental();
+        }
+
+        // 3. РЕНДЕР КАТАЛОГА ТЕХНИКИ
+        function renderFleet() {
+            const grid = document.getElementById('fleetGrid');
+            const filtered = currentCategory === 'all' 
+                ? vehicles 
+                : vehicles.filter(v => v.category === currentCategory);
+
+            grid.innerHTML = filtered.map(v => {
+                // Цена со скидкой 30% (от 15 дней) для наглядности выгоды
+                const discountedDaily = Math.round(v.priceTHB * 0.7);
+                
+                return `
+                <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden card-hover flex flex-col justify-between">
+                    <div>
+                        <!-- Фото -->
+                        <div class="relative h-56 bg-slate-100 overflow-hidden">
+                            <img src="${v.image}" 
+                                 onerror="this.src='https://placehold.co/800x500/e11d2e/FFFFFF?text=${encodeURIComponent(v.name)}'" 
+                                 alt="${v.name}" 
+                                 class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105">
+                            <span class="absolute top-4 left-4 px-3 py-1 rounded-full ${v.badgeColor} text-white text-xs font-bold shadow-md">
+                                ${v.badge}
+                            </span>
+                            <span class="absolute top-4 right-4 px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-sm text-white text-xs font-semibold">
+                                ${v.year} г.
+                            </span>
+                        </div>
+
+                        <!-- Контент карточки -->
+                        <div class="p-6">
+                            <div class="text-xs font-bold uppercase tracking-wider text-red-600 mb-1">${v.categoryLabel}</div>
+                            <h3 class="font-display font-extrabold text-xl text-slate-900 mb-2">${v.name}</h3>
+                            <p class="text-xs text-slate-500 leading-relaxed mb-4">${v.desc}</p>
+
+                            <!-- Характеристики -->
+                            <div class="grid grid-cols-2 gap-2 py-3 px-3.5 rounded-2xl bg-siam-sand border border-slate-200/60 text-xs font-medium text-slate-700 mb-5">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-gauge-high text-red-600"></i>
+                                    <span>${v.engine}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-gas-pump text-siam-coral"></i>
+                                    <span>${v.fuel}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Цена и кнопка -->
+                    <div class="px-6 pb-6 pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="font-display font-extrabold text-2xl text-slate-900">${formatPrice(discountedDaily)}</span>
+                                <span class="text-xs text-slate-400">/ сут*</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500">
+                                База: <span class="font-semibold text-slate-700">${formatPrice(v.priceTHB)}</span> • Депозит: ${formatPrice(v.depositTHB)}
+                            </div>
+                        </div>
+
+                        <button onclick="openBookingModal('${v.id}')" class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-md shadow-red-600/20 transition-all active:scale-95 shrink-0">
+                            Забронировать
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Фильтрация каталога
+        function filterFleet(category) {
+            currentCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+            renderFleet();
+        }
+
+        // Быстрый переход из Hero-блока
+        function quickFilterFromHero() {
+            const type = document.getElementById('heroTypeSelect').value;
+            const days = parseInt(document.getElementById('heroDaysSelect').value, 10);
+            
+            filterFleet(type);
+            document.getElementById('calcDaysSlider').value = days;
+            syncDatesFromSlider();
+            
+            document.getElementById('fleet').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 4. КАЛЬКУЛЯТОР АРЕНДЫ
+        function populateVehicleSelects(preserveSelection = false) {
+            const calcSelect = document.getElementById('calcVehicleSelect');
+            const modalSelect = document.getElementById('modalVehicleSelect');
+            
+            const prevCalcVal = preserveSelection ? calcSelect.value : 'honda-pcx-160';
+            const prevModalVal = preserveSelection ? modalSelect.value : 'honda-pcx-160';
+
+            const optionsHTML = vehicles.map(v => 
+                `<option value="${v.id}">${v.name} (${formatPrice(v.priceTHB)} / сутки)</option>`
+            ).join('');
+
+            calcSelect.innerHTML = optionsHTML;
+            modalSelect.innerHTML = optionsHTML;
+
+            if (prevCalcVal) calcSelect.value = prevCalcVal;
+            if (prevModalVal) modalSelect.value = prevModalVal;
+        }
+
+        function initDates() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            
+            const endDay = new Date(tomorrow);
+            endDay.setDate(tomorrow.getDate() + 7);
+
+            const fmt = d => d.toISOString().split('T')[0];
+
+            document.getElementById('calcStartDate').value = fmt(tomorrow);
+            document.getElementById('calcEndDate').value = fmt(endDay);
+            document.getElementById('modalStartDate').value = fmt(tomorrow);
+            document.getElementById('modalEndDate').value = fmt(endDay);
+        }
+
+        function syncDaysFromDates() {
+            const start = new Date(document.getElementById('calcStartDate').value);
+            const end = new Date(document.getElementById('calcEndDate').value);
+            if (!isNaN(start) && !isNaN(end)) {
+                let diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
+                if (diff < 1) {
+                    diff = 1;
+                    const newEnd = new Date(start);
+                    newEnd.setDate(start.getDate() + 1);
+                    document.getElementById('calcEndDate').value = newEnd.toISOString().split('T')[0];
+                }
+                const slider = document.getElementById('calcDaysSlider');
+                slider.value = Math.min(diff, 30);
+                document.getElementById('calcDaysDisplay').textContent = diff;
+                calculateRental(diff);
+            }
+        }
+
+        function syncDatesFromSlider() {
+            const days = parseInt(document.getElementById('calcDaysSlider').value, 10);
+            document.getElementById('calcDaysDisplay').textContent = days;
+
+            const startInput = document.getElementById('calcStartDate');
+            const start = new Date(startInput.value || new Date());
+            const end = new Date(start);
+            end.setDate(start.getDate() + days);
+
+            document.getElementById('calcEndDate').value = end.toISOString().split('T')[0];
+            calculateRental(days);
+        }
+
+        function calculateRental(overrideDays = null) {
+            const vehicleId = document.getElementById('calcVehicleSelect').value;
+            const vehicle = vehicles.find(v => v.id === vehicleId) || vehicles[0];
+            
+            const days = overrideDays !== null 
+                ? overrideDays 
+                : parseInt(document.getElementById('calcDaysDisplay').textContent, 10) || 7;
+
+            // Прогрессивная скидка
+            let discountPercent = 0;
+            let activeTier = 1;
+            if (days >= 15) {
+                discountPercent = 30;
+                activeTier = 4;
+            } else if (days >= 8) {
+                discountPercent = 20;
+                activeTier = 3;
+            } else if (days >= 4) {
+                discountPercent = 10;
+                activeTier = 2;
+            }
+
+            // Подсветка активного тарифа
+            [1, 2, 3, 4].forEach(t => {
+                const el = document.getElementById(`tier-${t}`);
+                if (t === activeTier) {
+                    el.classList.add('border-red-600', 'bg-red-50/50', 'shadow-sm');
+                    el.classList.remove('border-slate-200', 'bg-white');
+                } else {
+                    el.classList.remove('border-red-600', 'bg-red-50/50', 'shadow-sm');
+                    el.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+
+            // Расчет опций в THB
+            let optionsTHB = 0;
+            if (document.getElementById('optInsurance').checked) optionsTHB += 150 * days;
+            if (document.getElementById('optChildSeat').checked) optionsTHB += 100 * days;
+
+            const discountedDailyTHB = Math.round(vehicle.priceTHB * (1 - discountPercent / 100));
+            const totalTHB = (discountedDailyTHB * days) + optionsTHB;
+
+            // Обновляем UI чека
+            document.getElementById('summaryModelName').textContent = vehicle.name;
+            document.getElementById('summaryDaysText').textContent = `${days} сут.`;
+            document.getElementById('summaryDailyRate').textContent = formatPrice(discountedDailyTHB);
+            document.getElementById('summaryOptionsCost').textContent = formatPrice(optionsTHB);
+            document.getElementById('summaryTotalCost').textContent = formatPrice(totalTHB);
+            document.getElementById('summaryDepositCost').textContent = formatPrice(vehicle.depositTHB);
+
+            const badge = document.getElementById('calcDiscountBadge');
+            if (discountPercent > 0) {
+                badge.textContent = `Скидка -${discountPercent}%`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.textContent = 'Базовый тариф';
+            }
+        }
+
+        function bookFromCalculator() {
+            const vehicleId = document.getElementById('calcVehicleSelect').value;
+            const start = document.getElementById('calcStartDate').value;
+            const end = document.getElementById('calcEndDate').value;
+            
+            openBookingModal(vehicleId);
+            document.getElementById('modalStartDate').value = start;
+            document.getElementById('modalEndDate').value = end;
+        }
+
+        // 5. FAQ АККОРДЕОН
+        function toggleFaq(btn) {
+            const item = btn.parentElement;
+            const isOpen = item.classList.contains('active');
+            
+            document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+            if (!isOpen) {
+                item.classList.add('active');
+            }
+        }
+
+        // 6. КАРТА РАЙОНОВ ПАТТАЙИ
+        let selectedZoneName = 'Thappraya 12';
+        function selectMapZone(zoneName, timeText) {
+            selectedZoneName = zoneName;
+            document.getElementById('selectedMapZoneTitle').textContent = zoneName;
+            document.getElementById('selectedMapZoneTime').textContent = timeText;
+        }
+
+        function openBookingWithZone() {
+            openBookingModal();
+            document.getElementById('modalLocation').value = selectedZoneName;
+        }
+
+        // 7. МОДАЛЬНОЕ ОКНО БРОНИРОВАНИЯ И МОБИЛЬНОЕ МЕНЮ
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function openBookingModal(vehicleId = null) {
+            const modal = document.getElementById('bookingModal');
+            document.getElementById('bookingFormState').classList.remove('hidden');
+            document.getElementById('bookingSuccessState').classList.add('hidden');
+            
+            if (vehicleId) {
+                document.getElementById('modalVehicleSelect').value = vehicleId;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('bookingModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function submitBookingForm(e) {
+            e.preventDefault();
+            const vehicleSelect = document.getElementById('modalVehicleSelect');
+            const vehicleName = vehicleSelect.options[vehicleSelect.selectedIndex].text.split(' (')[0];
+            const userName = document.getElementById('modalUserName').value;
+            const location = document.getElementById('modalLocation').value;
+            const startDate = document.getElementById('modalStartDate').value;
+
+            const randomOrder = '#RD-' + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('bookingOrderId').textContent = randomOrder;
+            document.getElementById('bookingSuccessDetails').innerHTML = 
+                `<strong>${userName}</strong>, команда <strong>Red Dragon: Rent Moto & Cars</strong> приняла заявку на <strong>${vehicleName}</strong> с подачей по адресу <strong>${location}</strong> (${startDate}). Наш менеджер свяжется с вами в ближайшее время!`;
+
+            document.getElementById('bookingFormState').classList.add('hidden');
+            document.getElementById('bookingSuccessState').classList.remove('hidden');
+        }
+
+        // Закрытие модалки по клику на фон
+        document.getElementById('bookingModal').addEventListener('click', function(e) {
+            if (e.target === this) closeBookingModal();
+        });
+
+        // Загрузка данных с сервера Netlify (после сохранения в админке)
+        async function loadRemoteData() {
+            try {
+                const res = await fetch('/.netlify/functions/site-data', { cache: 'no-store' });
+                if (!res.ok) return false;
+                const json = await res.json();
+                if (json && json.ok && json.data && Array.isArray(json.data.vehicles)) {
+                    window.RD_DATA = json.data;
+                    vehicles = json.data.vehicles.slice();
+                    if (json.data.currencies) {
+                        Object.keys(json.data.currencies).forEach(k => { currencies[k] = json.data.currencies[k]; });
+                    }
+                    // обновить контакты на странице
+                    const s = json.data.settings || {};
+                    document.querySelectorAll('a[href*="wa.me"]').forEach(a => {
+                        if (s.phoneLink) a.href = 'https://wa.me/' + String(s.phoneLink).replace(/\D/g, '');
+                    });
+                    document.querySelectorAll('a[href*="t.me"]').forEach(a => {
+                        if (s.telegram) a.href = s.telegram;
+                    });
+                    document.querySelectorAll('[data-rd-phone]').forEach(el => { if (s.phone) el.textContent = s.phone; });
+                    document.querySelectorAll('[data-rd-address]').forEach(el => { if (s.address) el.textContent = s.address; });
+                    document.querySelectorAll('[data-rd-hours]').forEach(el => { if (s.workHours) el.textContent = s.workHours; });
+                    return true;
+                }
+            } catch (e) {
+                console.warn('remote data skip', e);
+            }
+            return false;
+        }
+
+        // Инициализация при загрузке страницы
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadRemoteData();
+            initDates();
+            populateVehicleSelects();
+            renderFleet();
+            calculateRental(7);
+        });
+    </script>
+</body>
+</html>

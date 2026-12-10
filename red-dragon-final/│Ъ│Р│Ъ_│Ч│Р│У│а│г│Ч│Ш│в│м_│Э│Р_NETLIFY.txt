@@ -1,0 +1,23 @@
+Red Dragon — как публиковать изменения
+
+Вариант А (простой, работает всегда)
+1. В админке нажмите «Сохранить на сайт»
+2. Если сервер недоступен — скачается файл data.js
+3. На Netlify: Site configuration → Deploys → drag-and-drop
+   ИЛИ замените только файл data.js в вашей папке сайта и залейте заново
+4. Подождите 1–2 минуты, обновите сайт (Ctrl+F5)
+
+Вариант Б (сохранение в 1 клик, без скачивания data.js)
+Drag-and-drop на Netlify НЕ поддерживает Functions.
+Нужен деплой через Git:
+
+1. Создайте репозиторий на GitHub
+2. Загрузите туда ВСЮ папку сайта:
+   index.html, admin.html, data.js, assets/, netlify.toml, netlify/functions/
+3. На Netlify: Add new site → Import an existing project → GitHub → выберите репозиторий
+4. Publish directory: оставьте пустым или "."
+5. Deploy
+6. После этого кнопка «Сохранить на сайт» будет писать данные на сервер сразу
+
+Админка: https://ВАШ-САЙТ.netlify.app/admin.html
+Пароль: reddragon2026
